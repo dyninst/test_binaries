@@ -1,0 +1,6 @@
+# Stub address for each imported function, from the relocation each lazy .plt entry pushes.
+# Every pair below must appear in the function binding table.
+0x401010 cet_two
+0x401020 cet_three
+0x401030 cet_one
+0x401040 cet_four
