@@ -1,0 +1,6 @@
+# Where a call to each imported function lands, from objdump's
+# <name@plt> labels.  Every pair must appear in the linkage table.
+0x401050 cet_two
+0x401060 cet_three
+0x401070 cet_one
+0x401080 cet_four
