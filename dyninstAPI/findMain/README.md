@@ -32,3 +32,14 @@ Flags used to build each variant
 | dynamic | Y | -pie  |
 | static | N | -static -no-pie  |
 | static | Y | -static-pie  |
+
+`x86_64/dyn.pie.norelax` is the same program built with
+
+```
+gcc -fPIE -pie -Wl,--no-relax
+```
+
+using gcc 12.2.1 and binutils 2.38 (gcc-toolset-12 on RHEL 8). Without
+relaxation, `_start` loads the address of `main` from the GOT
+(`mov main@GOTPCREL(%rip),%rdi`) instead of computing it with `lea`.
+Stripped, the address found for `main` is in `.got`, not in code.
