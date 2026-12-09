@@ -31,11 +31,21 @@ rather than building them during the test.
 | `i686/libtlsdesc.so` | the same for i686, in `.rel.plt` |
 | `riscv64/libplt_only.so` | `DT_RELA` and `DT_JMPREL` naming the same section, as in `riscv64/dyn`, in a shared library |
 | `riscv64/dyn.pie.plt_only` | the same in a position independent executable |
+| `i686/dyn.pie.cet.lazy` | `i686/dyn.pie.cet` with lazy binding, so `.got.plt` is a section of its own and `_GLOBAL_OFFSET_TABLE_` points into it, past `.got` |
+| `i686/dyn.pie.cet.stripped` | `i686/dyn.pie.cet` with no symbol table, so the GOT that `%ebx` points to has to be found without `_GLOBAL_OFFSET_TABLE_` |
+| `i686/dyn.pie.cet.gotorder` | `i686/dyn.pie.cet.stripped` linked with the PLT's part of `.got` last, so `.got` starts 4 bytes before the GOT that `%ebx` points to; only `DT_PLTGOT` gives it |
+| `x86_64/dyn.cet.nobnd` | the two-level CET PLT as GNU ld 2.46 builds it, whose `.plt.sec` jumps have no BND prefix |
 
 `riscv64/libzicfilp.so` is the library `riscv64/dyn.zicfilp` imports from.  The
 test does not open it; it is here so the executable's `DT_NEEDED` can be
 resolved by anyone looking at it by hand.  `riscv64/libplt_only.so` is likewise
 the library `riscv64/dyn.pie.plt_only` imports `bar` from.
+
+`i686/libcet.so` and `x86_64/libcet.so` are the libraries the four files
+above import from.  Each executable reads one variable from it as well.  The
+three i686 files are position independent, so the variable has a GOT entry of
+its own beside the PLT's slots; `x86_64/dyn.cet.nobnd` is not, and copies the
+variable instead (`R_X86_64_COPY`).
 
 The two `plt_only` files are for dyninst/dyninst#2588's
 `symtabAPI_rela_jmprel_shared` test, which rewrites them.  `emitElf` moves a
@@ -113,6 +123,38 @@ ld -pie --allow-shlib-undefined --dynamic-linker /lib/ld-linux-riscv64-lp64d.so.
 `--allow-shlib-undefined` is needed because nothing defines the `foo` that
 `libplt_only.so` imports; the files are never run.
 
+`i686/dyn.pie.cet.lazy`, `i686/dyn.pie.cet.stripped`,
+`i686/dyn.pie.cet.gotorder` and `x86_64/dyn.cet.nobnd` are built from
+`src/cet_exe.c` and `src/cet_lib.c` without a C library, since the x86-64 host
+they were built on has no 32-bit one.  The compiler is gcc 12.2.1 from
+gcc-toolset-12 on Rocky Linux 8.8; the linker is GNU ld 2.46, since ld 2.38
+still puts BND on the x86-64 `.plt.sec` jumps.  Every input carries the IBT
+property, so ld builds the two-level PLT without being asked.
+`i686/dyn.pie.cet.gotorder` takes ld's default script with the `.got` line
+changed:
+
+```
+gcc -m32 -O1 -fPIC -fcf-protection=full -c src/cet_lib.c
+ld -m elf_i386 -shared -soname libcet.so -o i686/libcet.so cet_lib.o
+gcc -m32 -O1 -fPIE -fcf-protection=full -c src/cet_exe.c
+ld -m elf_i386 -pie --dynamic-linker /lib/ld-linux.so.2 -z lazy \
+   -o i686/dyn.pie.cet.lazy cet_exe.o i686/libcet.so
+ld -m elf_i386 -pie --dynamic-linker /lib/ld-linux.so.2 -z now -s \
+   -o i686/dyn.pie.cet.stripped cet_exe.o i686/libcet.so
+ld -m elf_i386 -pie -z now -z relro --verbose |
+   sed -n '/^=====/,/^=====/{/^=====/d;p}' |
+   sed 's/{ \*(\.got\.plt) \*(\.igot\.plt) \*(\.got) \*(\.igot) }/{ *(.got) *(.igot) *(.got.plt) *(.igot.plt) }/' \
+   > gotorder.x
+ld -m elf_i386 -pie --dynamic-linker /lib/ld-linux.so.2 -z now -s -T gotorder.x \
+   -o i686/dyn.pie.cet.gotorder cet_exe.o i686/libcet.so
+
+gcc -O1 -fPIC -fcf-protection=full -c src/cet_lib.c
+ld -shared -soname libcet.so -o x86_64/libcet.so cet_lib.o
+gcc -O1 -fPIE -fcf-protection=full -c src/cet_exe.c
+ld --dynamic-linker /lib64/ld-linux-x86-64.so.2 \
+   -o x86_64/dyn.cet.nobnd cet_exe.o x86_64/libcet.so
+```
+
 ### The expected addresses
 
 Each binary has a `.expected` file beside it listing the stub address for each
@@ -144,9 +186,44 @@ read.  The `.linkage` files also leave out the one `.plt.got` stub that
 `x86_64/dyn.pie`, `i686/dyn.pie` and `i686/dyn.pie.cet` each have, because
 Dyninst doesn't name it yet.
 
+The `.linkage` file of `i686/dyn.pie.cet.gotorder` comes from the jumps
+themselves instead: each `.plt.sec` stub's `jmp *disp(%ebx)` with `%ebx` at
+`DT_PLTGOT`, matched to the `R_386_JUMP_SLOT` at that address.  `objdump`'s
+labels are one stub off in this file; the next section says why.
+
 ParseAPI named the `.plt.sec` stubs only on x86-64 until dyninst/dyninst#2482,
 which names them on i686 as well.  The `.linkage` files of `i686/dyn.cet` and
 `i686/dyn.pie.cet` check that.
+
+### Why the start of `.got` is the wrong base in `i686/dyn.pie.cet.gotorder`
+
+An i686 position-independent PLT stub jumps through `%ebx`:
+`jmp *disp(%ebx)`.  The ABI sets `%ebx` to `_GLOBAL_OFFSET_TABLE_`, the address
+`DT_PLTGOT` gives, where the PLT's GOT entries begin.  ld's default script puts
+those in `.got.plt`, after `.got`, so the start of `.got` is not that address.
+
+This file's script puts everything in one `.got` section with the ordinary
+entries first.  The first slot of `.got` holds `cet_value`, a data variable,
+and the PLT's part begins 4 bytes later:
+
+| address | contents |
+| :--- | :--- |
+| 0x3fe0 | start of `.got`: `cet_value` (`R_386_GLOB_DAT`) |
+| 0x3fe4 | `DT_PLTGOT`: GOT[0], then two reserved slots |
+| 0x3ff0 | `cet_two` jump slot |
+| 0x3ff4 | `cet_three` jump slot |
+| 0x3ff8 | `cet_one` jump slot |
+| 0x3ffc | `cet_four` jump slot |
+
+The first stub, at 0x1050, does `jmp *0xc(%ebx)`.  From `DT_PLTGOT` that is
+0x3fe4 + 0xc = 0x3ff0, `cet_two`'s slot.  From the start of `.got` it is
+0x3fe0 + 0xc = 0x3fec, a reserved slot with no symbol.  Every stub comes out one
+slot short, so each is named for the function before it: 0x1060 calls
+`cet_three` but would be named `cet_two`, and 0x1050 would get no name.
+`objdump` makes this mistake.
+
+The file is stripped, so it has no `_GLOBAL_OFFSET_TABLE_` symbol and only
+`DT_PLTGOT` gives the right base.
 
 ### Three things that are not mistakes
 
