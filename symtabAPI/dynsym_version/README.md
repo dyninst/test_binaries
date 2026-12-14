@@ -31,8 +31,8 @@ They are for dyninst/dyninst#2638's tests
 | `x86_64/libirelative.so` | a local ifunc called through its PLT stub, so `.rela.plt` holds an `R_X86_64_IRELATIVE` relocation, which names no symbol (index 0) and has the resolver's address as its addend; and an unnamed dynamic symbol beside it, as older linkers' section symbols are (RHEL 8's `libdb-4.7.so` has one for `.init`) |
 
 `foo@V1` and `foo@@V2` are `.dynsym` entries 1 and 2 in the x86_64 files and
-2 and 3 in the ppc64le ones; `foo_v1` and `foo_v2` in `.symtab` are their
-definitions.
+2 and 3 in the ppc64le ones, where ld 2.30 puts an unnamed section symbol at
+entry 1; `foo_v1` and `foo_v2` in `.symtab` are their definitions.
 `libirelative.so`'s resolver is `impl_resolver` in `.symtab`, and its unnamed
 dynamic symbol is the exported object `unnamed_marker` with its name cleared.
 

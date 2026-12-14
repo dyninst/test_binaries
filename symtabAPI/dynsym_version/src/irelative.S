@@ -2,7 +2,10 @@
    relocation for it in .rela.plt, with no symbol (index 0) and the resolver's
    address as its addend.  unnamed_marker is an exported object whose name
    clear_dynsym_name.py clears after linking, so that the library has an unnamed
-   dynamic symbol, as some linkers' section symbols are.  Never run. */
+   dynamic symbol, as some linkers' section symbols are.  Never run.  The
+   .file line keeps the name of gcc's preprocessed temporary out of .symtab, so
+   the library rebuilds byte for byte. */
+	.file	"irelative.S"
 	.text
 	.p2align 4
 	.type	impl_resolver, @function
