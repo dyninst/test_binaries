@@ -21,5 +21,8 @@ GNU ld (GNU Binutils for Ubuntu) 2.34
 glibc 2.31
 ```
 
+It is a POWER8 binary: it was built on a POWER8 host, and this gcc targets
+`-mcpu=power8` by default. It runs on POWER8 and later processors.
+
 `-mcmodel=small` makes every global access a 16-bit TOC-relative load, so the
 6000 addresses taken in each of `part0.c` and `part1.c` need more than one TOC.
