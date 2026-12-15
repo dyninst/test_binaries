@@ -9,7 +9,10 @@
  *   FORM_not_glibc       _start passes a string, not main, to the first call
  *
  * All are linked as static non-PIE executables.  None of them is meant to run.
+ * The .file line keeps gcc's temporary object name out of .symtab, so a rebuild
+ * gives the same bytes.
  */
+	.file	"start.S"
 	.text
 	.globl	_start
 	.type	_start, %function
