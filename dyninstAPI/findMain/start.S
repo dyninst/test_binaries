@@ -1,11 +1,13 @@
 /*
  * findMain test binaries for aarch64.  Each is a tiny executable whose _start
- * hands main to __libc_start_main in x0 the way one of glibc's start.S variants does,
+ * hands main to __libc_start_main in x0 the way an aarch64 _start does,
  * selected by FORM_<name>:
  *
- *   FORM_adrp            adrp x0, main; add x0, x0, :lo12:main     (non-PIC _start)
- *   FORM_literal         ldr  x0, =main                            (older non-PIC _start)
- *   FORM_wrap_main       x0 = __wrap_main:  b main                 (older glibc)
+ *   FORM_adrp            adrp x0, main; add x0, x0, :lo12:main     (no glibc; a compiler's non-PIC address)
+ *   FORM_literal         ldr  x0, =main                            (non-PIC _start, glibc 2.26 and earlier)
+ *   FORM_movz            movz x0, #:abs_g3:main; movk x0, ... x3   (non-PIC _start, glibc 2.27 and later)
+ *   FORM_wrap_main       x0 = __wrap_main:  b main                 (glibc 2.27 to 2.32)
+ *   FORM_wrap_main_bti   x0 = __wrap_main:  bti c; b main          (glibc built with BTI, e.g. 2.39)
  *   FORM_not_glibc       _start passes a string, not main, to the first call
  *
  * All are linked as static non-PIE executables.  None of them is meant to run.
@@ -28,7 +30,12 @@ _start:
 	add	x0, x0, :lo12:main
 #elif defined(FORM_literal)
 	ldr	x0, =main
-#elif defined(FORM_wrap_main)
+#elif defined(FORM_movz)
+	movz	x0, #:abs_g3:main
+	movk	x0, #:abs_g2_nc:main
+	movk	x0, #:abs_g1_nc:main
+	movk	x0, #:abs_g0_nc:main
+#elif defined(FORM_wrap_main) || defined(FORM_wrap_main_bti)
 	adrp	x0, __wrap_main
 	add	x0, x0, :lo12:__wrap_main
 #elif defined(FORM_not_glibc)
@@ -46,9 +53,12 @@ _start:
 #if defined(FORM_literal)
 	.ltorg
 #endif
-#if defined(FORM_wrap_main)
+#if defined(FORM_wrap_main) || defined(FORM_wrap_main_bti)
 	.type	__wrap_main, %function
 __wrap_main:
+#if defined(FORM_wrap_main_bti)
+	hint	#34		// bti c
+#endif
 	b	main
 #endif
 

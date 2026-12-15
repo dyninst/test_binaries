@@ -45,16 +45,18 @@ relaxation, `_start` loads the address of `main` from the GOT
 Stripped, the address found for `main` is in `.got`, not in code.
 
 `aarch64/start.<form>` are small programs whose `_start` hands `main` to
-`__libc_start_main` in `x0` the way one of glibc's other `_start` variants
-does. The prebuilt programs above all come from one glibc, so they cover two
-forms: `dyn.pie` loads `main` from the GOT, and the others pass `__wrap_main`,
-which is `nop; b main`. These cover the rest:
+`__libc_start_main` in `x0` the way an aarch64 `_start` does. The prebuilt
+programs above all come from one glibc (2.35), so they cover two forms:
+`dyn.pie` loads `main` from the GOT, and the others pass `__wrap_main`, which is
+`nop; b main`. These cover the rest:
 
 | form | `_start` | as in |
 | ---- | -------- | ----- |
-| `adrp` | `adrp x0, main; add x0, x0, :lo12:main` | non-PIC `_start` without `__wrap_main` |
-| `literal` | `ldr x0, =main` | older non-PIC `_start` |
-| `wrap_main` | `x0` = `__wrap_main`, which is a bare `b main` | glibc 2.31 (Ubuntu 20.04) |
+| `literal` | `ldr x0, =main` | non-PIC `_start`, glibc 2.26 and earlier |
+| `movz` | `movz x0, #:abs_g3:main` and three `movk` | non-PIC `_start`, glibc 2.27 and later (e.g. Rocky 8, glibc 2.28) |
+| `wrap_main` | `x0` = `__wrap_main`, which is a bare `b main` | glibc 2.27 to 2.32 (e.g. Ubuntu 20.04) |
+| `wrap_main_bti` | `x0` = `__wrap_main`, which is `bti c; b main` | glibc built with BTI (e.g. Rocky 10, glibc 2.39) |
+| `adrp` | `adrp x0, main; add x0, x0, :lo12:main` | no glibc; how a compiler forms a non-PIC address |
 | `not_glibc` | passes a string, not `main`, to its first call | another libc |
 
 `start.S` is the source; each form is selected with `-DFORM_<form>`. Built with
@@ -65,6 +67,9 @@ the gcc-11 cross-compiler from Ubuntu 22.04 (aarch64-linux-gnu-gcc-11
 aarch64-linux-gnu-gcc-11 -DFORM_<form> -nostdlib -static -no-pie start.S -o start.<form>.nostripped
 aarch64-linux-gnu-strip -o start.<form>.stripped start.<form>.nostripped
 ```
+
+The `.file` line in `start.S` keeps the build reproducible: two builds give the
+same bytes.
 
 None of them is meant to run. `not_glibc` has a `main` symbol, but its
 `_start` never passes it, so nothing should name a `main` in the stripped
