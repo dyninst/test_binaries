@@ -45,18 +45,22 @@ relaxation, `_start` loads the address of `main` from the GOT
 Stripped, the address found for `main` is in `.got`, not in code.
 
 `aarch64/start.<form>` are small programs whose `_start` hands `main` to
-`__libc_start_main` in `x0` the way an aarch64 `_start` does. The prebuilt
-programs above all come from one glibc (2.35), so they cover two forms:
-`dyn.pie` loads `main` from the GOT, and the others pass `__wrap_main`, which is
-`nop; b main`. These cover the rest:
+`__libc_start_main` in `x0` the way an aarch64 `_start` does. glibc's
+`sysdeps/aarch64/start.S` has a form for each way its start file is built:
+`Scrt1.o` (PIE) loads `main` from the GOT; `crt1.o` loads `__wrap_main` with
+`adrp`/`add` when glibc is built with static-PIE support, and `main` with
+`movz`/`movk` (2.27 on) or a literal (2.26 and earlier) when it is not. The
+prebuilt programs above all come from one glibc (2.35, built with static-PIE
+support), so they cover two forms: `dyn.pie` loads `main` from the GOT, and
+the others pass `__wrap_main`, which is `nop; b main`. These cover the rest:
 
 | form | `_start` | as in |
 | ---- | -------- | ----- |
-| `literal` | `ldr x0, =main` | non-PIC `_start`, glibc 2.26 and earlier |
-| `movz` | `movz x0, #:abs_g3:main` and three `movk` | non-PIC `_start`, glibc 2.27 and later (e.g. Rocky 8, glibc 2.28) |
-| `wrap_main` | `x0` = `__wrap_main`, which is a bare `b main` | glibc 2.27 to 2.32 (e.g. Ubuntu 20.04) |
-| `wrap_main_bti` | `x0` = `__wrap_main`, which is `bti c; b main` | glibc built with BTI (e.g. Rocky 10, glibc 2.39) |
-| `adrp` | `adrp x0, main; add x0, x0, :lo12:main` | no glibc; how a compiler forms a non-PIC address |
+| `literal` | `ldr x0, =main` | `crt1.o`, glibc 2.26 and earlier |
+| `movz` | `movz x0, #:abs_g3:main` and three `movk` | `crt1.o` of a glibc without static PIE, 2.27 on (e.g. Ubuntu 18.04, Rocky 8) |
+| `wrap_main` | `x0` = `__wrap_main`, which is a bare `b main` | `crt1.o` of a glibc with static PIE, 2.27 to 2.32 (e.g. Ubuntu 20.04) |
+| `wrap_main_bti` | `x0` = `__wrap_main`, which is `bti c; b main` | the same, 2.33, and 2.34 on when glibc is built with BTI (e.g. Rocky 10) |
+| `adrp` | `adrp x0, main; add x0, x0, :lo12:main` | `main` itself loaded the way glibc loads `__wrap_main` |
 | `not_glibc` | passes a string, not `main`, to its first call | another libc |
 
 `start.S` is the source; each form is selected with `-DFORM_<form>`. Built with

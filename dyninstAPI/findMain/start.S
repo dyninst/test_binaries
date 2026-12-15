@@ -3,11 +3,11 @@
  * hands main to __libc_start_main in x0 the way an aarch64 _start does,
  * selected by FORM_<name>:
  *
- *   FORM_adrp            adrp x0, main; add x0, x0, :lo12:main     (no glibc; a compiler's non-PIC address)
- *   FORM_literal         ldr  x0, =main                            (non-PIC _start, glibc 2.26 and earlier)
- *   FORM_movz            movz x0, #:abs_g3:main; movk x0, ... x3   (non-PIC _start, glibc 2.27 and later)
- *   FORM_wrap_main       x0 = __wrap_main:  b main                 (glibc 2.27 to 2.32)
- *   FORM_wrap_main_bti   x0 = __wrap_main:  bti c; b main          (glibc built with BTI, e.g. 2.39)
+ *   FORM_adrp            adrp x0, main; add x0, x0, :lo12:main     (main itself; glibc does this for __wrap_main)
+ *   FORM_literal         ldr  x0, =main                            (crt1.o, glibc 2.26 and earlier)
+ *   FORM_movz            movz x0, #:abs_g3:main; movk x0, ... x3   (crt1.o without static PIE, glibc 2.27 on)
+ *   FORM_wrap_main       x0 = __wrap_main:  b main                 (static-PIE crt1.o, glibc 2.27 to 2.32)
+ *   FORM_wrap_main_bti   x0 = __wrap_main:  bti c; b main          (static-PIE crt1.o, glibc 2.33 on, with BTI)
  *   FORM_not_glibc       _start passes a string, not main, to the first call
  *
  * All are linked as static non-PIE executables.  None of them is meant to run.
