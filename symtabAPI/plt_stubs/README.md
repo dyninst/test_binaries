@@ -35,6 +35,7 @@ rather than building them during the test.
 | `i686/dyn.pie.cet.stripped` | `i686/dyn.pie.cet` with no symbol table, so the GOT that `%ebx` points to has to be found without `_GLOBAL_OFFSET_TABLE_` |
 | `i686/dyn.pie.cet.gotorder` | `i686/dyn.pie.cet.stripped` linked with the PLT's part of `.got` last, so `.got` starts 4 bytes before the GOT that `%ebx` points to; only `DT_PLTGOT` gives it |
 | `x86_64/dyn.cet.nobnd` | the two-level CET PLT as GNU ld 2.46 builds it, whose `.plt.sec` jumps have no BND prefix |
+| `x86_64/dyn.pie.cet.pltgot` | a CET PIE whose only stubs are in `.plt.got`, with no `.plt.sec`: each begins with the `endbr64` a call lands on, and its jump is 4 bytes in |
 
 `riscv64/libzicfilp.so` is the library `riscv64/dyn.zicfilp` imports from.  The
 test does not open it; it is here so the executable's `DT_NEEDED` can be
@@ -155,6 +156,21 @@ ld --dynamic-linker /lib64/ld-linux-x86-64.so.2 \
    -o x86_64/dyn.cet.nobnd cet_exe.o x86_64/libcet.so
 ```
 
+`x86_64/dyn.pie.cet.pltgot` is built from `src/plt_got.c`.  Each of its
+three functions is weak, and is tested through its GOT slot before it is
+called, as `crtbeginS.o` does with `__cxa_finalize`; that gives each one a
+`.plt.got` stub and no `.rela.plt` relocation.  It was built in the
+`ubuntu-25.04` image dyninst/dyninst's CI uses, with gcc 14.2.0 and GNU ld 2.44;
+the ld 2.30 and 2.38 of Rocky Linux 8.8 build no `.plt.got` for it.
+
+```
+gcc -O1 -fPIE -pie -fcf-protection=full -Wl,-z,ibtplt \
+    -o x86_64/dyn.pie.cet.pltgot src/plt_got.c
+```
+
+It has a `.linkage` file and no `.expected` one: with no `.rela.plt` there is
+nothing for the function binding table to list.
+
 ### The expected addresses
 
 Each binary has a `.expected` file beside it listing the stub address for each
@@ -184,7 +200,9 @@ from what the linker recorded, not from Dyninst.
 `ppc64le/dyn` has no `.linkage` file: its call stubs have no `@plt` label to
 read.  The `.linkage` files also leave out the one `.plt.got` stub that
 `x86_64/dyn.pie`, `i686/dyn.pie` and `i686/dyn.pie.cet` each have, because
-Dyninst doesn't name it yet.
+Dyninst doesn't name it yet.  `x86_64/dyn.pie.cet.pltgot` is the exception: its
+`.linkage` file names its four `.plt.got` stubs at their starts, where calls
+land.
 
 The `.linkage` file of `i686/dyn.pie.cet.gotorder` comes from the jumps
 themselves instead: each `.plt.sec` stub's `jmp *disp(%ebx)` with `%ebx` at
