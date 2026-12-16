@@ -59,7 +59,7 @@ the others pass `__wrap_main`, which is `nop; b main`. These cover the rest:
 | `literal` | `ldr x0, =main` | `crt1.o`, glibc 2.26 and earlier |
 | `movz` | `movz x0, #:abs_g3:main` and three `movk` | `crt1.o` of a glibc without static PIE, 2.27 on (e.g. Ubuntu 18.04, Rocky 8) |
 | `wrap_main` | `x0` = `__wrap_main`, which is a bare `b main` | `crt1.o` of a glibc with static PIE, 2.27 to 2.32 (e.g. Ubuntu 20.04) |
-| `wrap_main_bti` | `x0` = `__wrap_main`, which is `bti c; b main` | the same, 2.33, and 2.34 on when glibc is built with BTI (e.g. Rocky 10) |
+| `wrap_main_bti` | `x0` = `__wrap_main`, which is `bti c; b main` | the same, 2.33 and 2.42 on, and 2.34 to 2.41 when glibc is built with BTI (e.g. Rocky 10) |
 | `adrp` | `adrp x0, main; add x0, x0, :lo12:main` | `main` itself loaded the way glibc loads `__wrap_main` |
 | `not_glibc` | passes a string, not `main`, to its first call | another libc |
 

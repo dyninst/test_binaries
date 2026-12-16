@@ -7,7 +7,8 @@
  *   FORM_literal         ldr  x0, =main                            (crt1.o, glibc 2.26 and earlier)
  *   FORM_movz            movz x0, #:abs_g3:main; movk x0, ... x3   (crt1.o without static PIE, glibc 2.27 on)
  *   FORM_wrap_main       x0 = __wrap_main:  b main                 (static-PIE crt1.o, glibc 2.27 to 2.32)
- *   FORM_wrap_main_bti   x0 = __wrap_main:  bti c; b main          (static-PIE crt1.o, glibc 2.33 on, with BTI)
+ *   FORM_wrap_main_bti   x0 = __wrap_main:  bti c; b main          (static-PIE crt1.o, glibc 2.33 and 2.42 on;
+ *                                                                  2.34 to 2.41 when built with BTI)
  *   FORM_not_glibc       _start passes a string, not main, to the first call
  *
  * All are linked as static non-PIE executables.  None of them is meant to run.
