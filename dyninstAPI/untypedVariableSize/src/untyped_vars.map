@@ -1,4 +1,8 @@
 VERS_1 {
+  # The names the versions are made from are not exported themselves.
+  local:
+    versioned_old;
+    versioned_new;
 };
 
 VERS_2 {

@@ -17,7 +17,7 @@ program, can be checked on any host.
 | `marker1` | 0 | a label, as `__TMC_END__` is in most programs |
 | `array16` | 16 | an aggregate |
 | `nosize` | 0 | an object whose symbol records no size |
-| `versioned` | 4 and 8 | two versions of one symbol at one address: `versioned@VERS_1` is 4 bytes, the default `versioned@@VERS_2` is 8 |
+| `versioned` | 4 and 8 | two versions of one symbol at one address: `versioned@VERS_1` is 4 bytes, the default `versioned@@VERS_2` is 8. The names they are made from, `versioned_old` and `versioned_new`, are local |
 
 `<arch>/untyped_vars` is `src/untyped_vars.c` built with `build.sh`
 (`gcc -O2 -g0 -rdynamic` with the version script `src/untyped_vars.map`) on a host of that architecture; `i386/untyped_vars` is built
