@@ -7,7 +7,9 @@ here=$(cd "$(dirname "$0")" && pwd)
 src=$here/src
 out=$here/x86_64
 CC=${CC:-gcc}
-FLAGS="-O2 -g"
+# The debug information names the sources relative to this directory, not
+# by the path of the checkout they were built in.
+FLAGS="-O2 -g -fdebug-prefix-map=$here=."
 
 mkdir -p "$out"
 
