@@ -13,6 +13,8 @@
 //   marker1    0             a label: no .size, as __TMC_END__ has
 //   array16    16            an aggregate
 //   nosize     0             an object whose symbol records no size
+//   versioned  4 and 8       two versions of one symbol at one address:
+//                            versioned@VERS_1 (4 bytes), versioned@@VERS_2 (8)
 
 __asm__(".data\n"
         ".balign 8\n"
@@ -68,6 +70,19 @@ __asm__(".data\n"
         ".globl nosize\n"
         ".type nosize, %object\n"
         "nosize: .8byte 0\n"
+
+        // The versions are defined in untyped_vars.map.
+        ".balign 8\n"
+        ".globl versioned_old\n"
+        ".globl versioned_new\n"
+        ".type versioned_old, %object\n"
+        ".size versioned_old, 4\n"
+        ".type versioned_new, %object\n"
+        ".size versioned_new, 8\n"
+        "versioned_old:\n"
+        "versioned_new: .8byte 0x7e7e7e7e7e7e7e7e\n"
+        ".symver versioned_old, versioned@VERS_1\n"
+        ".symver versioned_new, versioned@@VERS_2\n"
         ".text\n");
 
 int main(void) { return 0; }

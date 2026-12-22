@@ -13,4 +13,5 @@ if [ "${1:-}" = "-m32" ]; then
 fi
 
 mkdir -p "$here/$arch"
-$CC $flag -O2 -g0 -o "$here/$arch/untyped_vars" "$here/src/untyped_vars.c"
+$CC $flag -O2 -g0 -rdynamic -Wl,--version-script="$here/src/untyped_vars.map" \
+  -o "$here/$arch/untyped_vars" "$here/src/untyped_vars.c"

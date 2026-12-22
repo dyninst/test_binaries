@@ -17,9 +17,10 @@ program, can be checked on any host.
 | `marker1` | 0 | a label, as `__TMC_END__` is in most programs |
 | `array16` | 16 | an aggregate |
 | `nosize` | 0 | an object whose symbol records no size |
+| `versioned` | 4 and 8 | two versions of one symbol at one address: `versioned@VERS_1` is 4 bytes, the default `versioned@@VERS_2` is 8 |
 
 `<arch>/untyped_vars` is `src/untyped_vars.c` built with `build.sh`
-(`gcc -O2 -g0`) on a host of that architecture; `i386/untyped_vars` is built
+(`gcc -O2 -g0 -rdynamic` with the version script `src/untyped_vars.map`) on a host of that architecture; `i386/untyped_vars` is built
 with `build.sh -m32`:
 
 | file | built on | toolchain |
@@ -27,6 +28,6 @@ with `build.sh -m32`:
 | `x86_64/untyped_vars` | Ubuntu 20.04 | gcc 11.5.0 (`CC=gcc-11`), GNU ld 2.34 |
 | `i386/untyped_vars` | Ubuntu 20.04 | gcc 10.5.0 (`CC=gcc-10`, `-m32`), GNU ld 2.34 |
 | `aarch64/untyped_vars` | Ubuntu 20.04 | gcc 10.5.0, GNU ld 2.34 |
-| `ppc64le/untyped_vars` | Red Hat Enterprise Linux 8.10 | gcc 8.5.0, GNU ld 2.30 |
+| `ppc64le/untyped_vars` | Ubuntu 20.04 | gcc 9.4.0, GNU ld 2.34 |
 
 `readelf -sW <arch>/untyped_vars` shows the sizes above for every program.
