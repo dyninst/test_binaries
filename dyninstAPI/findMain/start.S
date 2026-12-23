@@ -10,6 +10,8 @@
  *   FORM_wrap_main_bti   x0 = __wrap_main:  bti c; b main          (static-PIE crt1.o, glibc 2.33 and 2.42 on;
  *                                                                  2.34 to 2.41 when built with BTI)
  *   FORM_not_glibc       _start passes a string, not main, to the first call
+ *   FORM_tail_main       as FORM_movz, but main is only a tail call (bti c; b real_main),
+ *                        placed after a function as crti.o's call_weak_fn would be
  *
  * All are linked as static non-PIE executables.  None of them is meant to run.
  * The .file line keeps gcc's temporary object name out of .symtab, so a rebuild
@@ -31,7 +33,7 @@ _start:
 	add	x0, x0, :lo12:main
 #elif defined(FORM_literal)
 	ldr	x0, =main
-#elif defined(FORM_movz)
+#elif defined(FORM_movz) || defined(FORM_tail_main)
 	movz	x0, #:abs_g3:main
 	movk	x0, #:abs_g2_nc:main
 	movk	x0, #:abs_g1_nc:main
@@ -63,9 +65,24 @@ __wrap_main:
 	b	main
 #endif
 
+#if defined(FORM_tail_main)
+	.type	call_weak_fn, %function
+call_weak_fn:
+	ret
+
 	.globl	main
 	.type	main, %function
 main:
+	hint	#34		// bti c
+	b	real_main
+
+	.type	real_main, %function
+real_main:
+#else
+	.globl	main
+	.type	main, %function
+main:
+#endif
 	mov	x0, #0
 	ret
 

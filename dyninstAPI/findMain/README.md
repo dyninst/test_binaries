@@ -62,6 +62,7 @@ the others pass `__wrap_main`, which is `nop; b main`. These cover the rest:
 | `wrap_main_bti` | `x0` = `__wrap_main`, which is `bti c; b main` | the same, 2.33 and 2.42 on, and 2.34 to 2.41 when glibc is built with BTI (e.g. Rocky 10) |
 | `adrp` | `adrp x0, main; add x0, x0, :lo12:main` | `main` itself loaded the way glibc loads `__wrap_main` |
 | `not_glibc` | passes a string, not `main`, to its first call | another libc |
+| `tail_main` | as `movz`, but `main` is only `bti c; b real_main` | clang's `main` that tail-calls, a few functions after `_start` |
 
 `start.S` is the source; each form is selected with `-DFORM_<form>`. Built with
 the gcc-11 cross-compiler from Ubuntu 22.04 (aarch64-linux-gnu-gcc-11
@@ -74,6 +75,10 @@ aarch64-linux-gnu-strip -o start.<form>.stripped start.<form>.nostripped
 
 The `.file` line in `start.S` keeps the build reproducible: two builds give the
 same bytes.
+
+`tail_main` puts a function where `crti.o`'s `call_weak_fn` would be, so
+`main` is 12 bytes past the call to `__libc_start_main`, not the 8 of
+`__wrap_main`. Its `main` must be found as `main`, not as `real_main`.
 
 None of them is meant to run. `not_glibc` has a `main` symbol, but its
 `_start` never passes it, so nothing should name a `main` in the stripped
