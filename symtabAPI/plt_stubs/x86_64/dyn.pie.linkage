@@ -4,3 +4,4 @@
 0x1040 strlen
 0x1050 printf
 0x1060 exit
+0x1070 __cxa_finalize

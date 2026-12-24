@@ -5,3 +5,4 @@
 0x1060 strlen
 0x1070 __libc_start_main
 0x1080 abort
+0x1090 __cxa_finalize

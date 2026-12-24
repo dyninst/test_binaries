@@ -182,9 +182,13 @@ while the relocations belong to the entries in `.plt`.  In `x86_64/dyn.cet`,
 from what the linker recorded, not from Dyninst.
 
 `ppc64le/dyn` has no `.linkage` file: its call stubs have no `@plt` label to
-read.  The `.linkage` files also leave out the one `.plt.got` stub that
-`x86_64/dyn.pie`, `i686/dyn.pie` and `i686/dyn.pie.cet` each have, because
-Dyninst doesn't name it yet.
+read.
+
+`x86_64/dyn.pie`, `i686/dyn.pie` and `i686/dyn.pie.cet` each have one stub in
+`.plt.got`, for `__cxa_finalize`.  Its relocation is a `GLOB_DAT` one in
+`.rela.dyn` or `.rel.dyn`, not in `.rela.plt` or `.rel.plt`, so the binding
+table doesn't have it and the `.expected` files leave it out; the `.linkage`
+files list it.
 
 The `.linkage` file of `i686/dyn.pie.cet.gotorder` comes from the jumps
 themselves instead: each `.plt.sec` stub's `jmp *disp(%ebx)` with `%ebx` at
