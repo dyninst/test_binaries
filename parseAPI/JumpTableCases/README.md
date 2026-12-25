@@ -15,3 +15,4 @@ The umbrella issue is dyninst/dyninst#2688.
 | `count_down` | #2706 | none (counterexample): a counter going down from 20 with the exit test `!= 9` | its 11 targets |
 | `step_two` | #2706 | none (counterexample): a counter stepping by 2 from 0 with `!= 9`, which it never equals | no target lost: at least its 12 |
 | `jne_not_loop` | #2706 | none (counterexample): `cmp; jne` that is not a loop exit, with the constant inside the range (`jne_mid`) and at its top (`jne_top`) | `jne_mid` 10 targets, `jne_top` 9 |
+| `shr_loop` | #2706 | none (counterexample): `rax` starts at 8 and is halved in a loop whose exit tests another register, so no constant is compared with it; the jump index is `rax` in [0,4] | its 5 targets, not the 2 handlers after the table |
