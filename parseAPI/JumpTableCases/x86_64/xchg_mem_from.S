@@ -1,6 +1,6 @@
 /* #2706: a jump table whose index passes through an xchg: the checked index is stored in a stack slot and `xchg %rcx,-8(%rsp)` brings it into rcx.
  *
- * xchg_mem_from(i, x): bound check i <= 9, then the xchg, then a test of the xchg's OTHER
+ * xchg_mem_from(i, x): bound check i <= 9, then the xchg, then a test of the xchg's other
  * output, so both of the xchg's assignments are in the index slice; then
  * jump through a 10-entry table of 32-bit offsets (movslq/add form).
  *

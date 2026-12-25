@@ -1,6 +1,6 @@
 /* #2706: a jump table whose index passes through an xchg: `xchg %rcx,%rdx` (48 87 ca), the index arriving in the first operand.
  *
- * xchg_reg_first(i, x): bound check i <= 4, then the xchg, then a test of the xchg's OTHER
+ * xchg_reg_first(i, x): bound check i <= 4, then the xchg, then a test of the xchg's other
  * output, so both of the xchg's assignments are in the index slice; then
  * jump through a 5-entry table of 32-bit offsets (movslq/add form).
  *

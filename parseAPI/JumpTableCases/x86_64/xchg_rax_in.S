@@ -1,6 +1,6 @@
 /* #2706: a jump table whose index passes through an xchg: the short form `xchg %rax,%rcx` (48 91), the index going from rax to rcx.
  *
- * xchg_rax_in(i, x): bound check i <= 2, then the xchg, then a test of the xchg's OTHER
+ * xchg_rax_in(i, x): bound check i <= 2, then the xchg, then a test of the xchg's other
  * output, so both of the xchg's assignments are in the index slice; then
  * jump through a 3-entry table of 32-bit offsets (movslq/add form).
  *
