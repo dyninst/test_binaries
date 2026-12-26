@@ -2,7 +2,7 @@ Small jump-table cases for ParseAPI (PIC shared objects, never run), one directo
 architecture of the code in them.
 
 Each `<arch>/<name>.so` is built from the `.S` beside it with
-`gcc -shared -nostdlib -Wl,--build-id=none -o <name>.so <name>.S` (x86_64: gcc 15.2.0,
+`gcc -shared -nostdlib -Wl,--build-id=none -o <name>.so <name>.S` (x86_64: gcc 8.5.0,
 GNU as 2.30). The comment at the top of each `.S` gives the layout and the expected CFG.
 The umbrella issue is dyninst/dyninst#2688.
 
