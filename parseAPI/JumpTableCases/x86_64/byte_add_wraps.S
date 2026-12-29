@@ -17,8 +17,13 @@
  * 127 misses the slots 128..255.
  *
  * byte_add_wraps can be read without a bound; it then runs on into B until the
- * end of the jump tables is fixed at the start of B. In a parallel parse those
- * entries can reach byte_index's jump first, so the binary is parsed serially.
+ * end of the jump tables is fixed at the start of B. B starts 16 bytes after A,
+ * so an entry of B read with A's base leads 16 bytes before its own target.
+ * The targets of byte_index are therefore 16 bytes apart, with 16 bytes of ret
+ * before the first: such an entry leads to the target before it, or to a ret,
+ * and never into the instructions that end in byte_index's jump. Otherwise the
+ * jump could be reached that way first, without its table base, and be left
+ * without targets, depending on the order of the parse.
  */
     .text
     .globl byte_add_sign_bit
@@ -578,516 +583,774 @@ byte_index:
     movslq (%r8,%rax,4), %r9
     addq %r8, %r9
     jmpq *%r9
+    .p2align 4, 0xc3
+    .fill 16, 1, 0xc3
+    .p2align 4, 0xcc
 .Lb0: movl $0x200, %eax
     ret
+    .p2align 4, 0xcc
 .Lb1: movl $0x201, %eax
     ret
+    .p2align 4, 0xcc
 .Lb2: movl $0x202, %eax
     ret
+    .p2align 4, 0xcc
 .Lb3: movl $0x203, %eax
     ret
+    .p2align 4, 0xcc
 .Lb4: movl $0x204, %eax
     ret
+    .p2align 4, 0xcc
 .Lb5: movl $0x205, %eax
     ret
+    .p2align 4, 0xcc
 .Lb6: movl $0x206, %eax
     ret
+    .p2align 4, 0xcc
 .Lb7: movl $0x207, %eax
     ret
+    .p2align 4, 0xcc
 .Lb8: movl $0x208, %eax
     ret
+    .p2align 4, 0xcc
 .Lb9: movl $0x209, %eax
     ret
+    .p2align 4, 0xcc
 .Lb10: movl $0x20a, %eax
     ret
+    .p2align 4, 0xcc
 .Lb11: movl $0x20b, %eax
     ret
+    .p2align 4, 0xcc
 .Lb12: movl $0x20c, %eax
     ret
+    .p2align 4, 0xcc
 .Lb13: movl $0x20d, %eax
     ret
+    .p2align 4, 0xcc
 .Lb14: movl $0x20e, %eax
     ret
+    .p2align 4, 0xcc
 .Lb15: movl $0x20f, %eax
     ret
+    .p2align 4, 0xcc
 .Lb16: movl $0x210, %eax
     ret
+    .p2align 4, 0xcc
 .Lb17: movl $0x211, %eax
     ret
+    .p2align 4, 0xcc
 .Lb18: movl $0x212, %eax
     ret
+    .p2align 4, 0xcc
 .Lb19: movl $0x213, %eax
     ret
+    .p2align 4, 0xcc
 .Lb20: movl $0x214, %eax
     ret
+    .p2align 4, 0xcc
 .Lb21: movl $0x215, %eax
     ret
+    .p2align 4, 0xcc
 .Lb22: movl $0x216, %eax
     ret
+    .p2align 4, 0xcc
 .Lb23: movl $0x217, %eax
     ret
+    .p2align 4, 0xcc
 .Lb24: movl $0x218, %eax
     ret
+    .p2align 4, 0xcc
 .Lb25: movl $0x219, %eax
     ret
+    .p2align 4, 0xcc
 .Lb26: movl $0x21a, %eax
     ret
+    .p2align 4, 0xcc
 .Lb27: movl $0x21b, %eax
     ret
+    .p2align 4, 0xcc
 .Lb28: movl $0x21c, %eax
     ret
+    .p2align 4, 0xcc
 .Lb29: movl $0x21d, %eax
     ret
+    .p2align 4, 0xcc
 .Lb30: movl $0x21e, %eax
     ret
+    .p2align 4, 0xcc
 .Lb31: movl $0x21f, %eax
     ret
+    .p2align 4, 0xcc
 .Lb32: movl $0x220, %eax
     ret
+    .p2align 4, 0xcc
 .Lb33: movl $0x221, %eax
     ret
+    .p2align 4, 0xcc
 .Lb34: movl $0x222, %eax
     ret
+    .p2align 4, 0xcc
 .Lb35: movl $0x223, %eax
     ret
+    .p2align 4, 0xcc
 .Lb36: movl $0x224, %eax
     ret
+    .p2align 4, 0xcc
 .Lb37: movl $0x225, %eax
     ret
+    .p2align 4, 0xcc
 .Lb38: movl $0x226, %eax
     ret
+    .p2align 4, 0xcc
 .Lb39: movl $0x227, %eax
     ret
+    .p2align 4, 0xcc
 .Lb40: movl $0x228, %eax
     ret
+    .p2align 4, 0xcc
 .Lb41: movl $0x229, %eax
     ret
+    .p2align 4, 0xcc
 .Lb42: movl $0x22a, %eax
     ret
+    .p2align 4, 0xcc
 .Lb43: movl $0x22b, %eax
     ret
+    .p2align 4, 0xcc
 .Lb44: movl $0x22c, %eax
     ret
+    .p2align 4, 0xcc
 .Lb45: movl $0x22d, %eax
     ret
+    .p2align 4, 0xcc
 .Lb46: movl $0x22e, %eax
     ret
+    .p2align 4, 0xcc
 .Lb47: movl $0x22f, %eax
     ret
+    .p2align 4, 0xcc
 .Lb48: movl $0x230, %eax
     ret
+    .p2align 4, 0xcc
 .Lb49: movl $0x231, %eax
     ret
+    .p2align 4, 0xcc
 .Lb50: movl $0x232, %eax
     ret
+    .p2align 4, 0xcc
 .Lb51: movl $0x233, %eax
     ret
+    .p2align 4, 0xcc
 .Lb52: movl $0x234, %eax
     ret
+    .p2align 4, 0xcc
 .Lb53: movl $0x235, %eax
     ret
+    .p2align 4, 0xcc
 .Lb54: movl $0x236, %eax
     ret
+    .p2align 4, 0xcc
 .Lb55: movl $0x237, %eax
     ret
+    .p2align 4, 0xcc
 .Lb56: movl $0x238, %eax
     ret
+    .p2align 4, 0xcc
 .Lb57: movl $0x239, %eax
     ret
+    .p2align 4, 0xcc
 .Lb58: movl $0x23a, %eax
     ret
+    .p2align 4, 0xcc
 .Lb59: movl $0x23b, %eax
     ret
+    .p2align 4, 0xcc
 .Lb60: movl $0x23c, %eax
     ret
+    .p2align 4, 0xcc
 .Lb61: movl $0x23d, %eax
     ret
+    .p2align 4, 0xcc
 .Lb62: movl $0x23e, %eax
     ret
+    .p2align 4, 0xcc
 .Lb63: movl $0x23f, %eax
     ret
+    .p2align 4, 0xcc
 .Lb64: movl $0x240, %eax
     ret
+    .p2align 4, 0xcc
 .Lb65: movl $0x241, %eax
     ret
+    .p2align 4, 0xcc
 .Lb66: movl $0x242, %eax
     ret
+    .p2align 4, 0xcc
 .Lb67: movl $0x243, %eax
     ret
+    .p2align 4, 0xcc
 .Lb68: movl $0x244, %eax
     ret
+    .p2align 4, 0xcc
 .Lb69: movl $0x245, %eax
     ret
+    .p2align 4, 0xcc
 .Lb70: movl $0x246, %eax
     ret
+    .p2align 4, 0xcc
 .Lb71: movl $0x247, %eax
     ret
+    .p2align 4, 0xcc
 .Lb72: movl $0x248, %eax
     ret
+    .p2align 4, 0xcc
 .Lb73: movl $0x249, %eax
     ret
+    .p2align 4, 0xcc
 .Lb74: movl $0x24a, %eax
     ret
+    .p2align 4, 0xcc
 .Lb75: movl $0x24b, %eax
     ret
+    .p2align 4, 0xcc
 .Lb76: movl $0x24c, %eax
     ret
+    .p2align 4, 0xcc
 .Lb77: movl $0x24d, %eax
     ret
+    .p2align 4, 0xcc
 .Lb78: movl $0x24e, %eax
     ret
+    .p2align 4, 0xcc
 .Lb79: movl $0x24f, %eax
     ret
+    .p2align 4, 0xcc
 .Lb80: movl $0x250, %eax
     ret
+    .p2align 4, 0xcc
 .Lb81: movl $0x251, %eax
     ret
+    .p2align 4, 0xcc
 .Lb82: movl $0x252, %eax
     ret
+    .p2align 4, 0xcc
 .Lb83: movl $0x253, %eax
     ret
+    .p2align 4, 0xcc
 .Lb84: movl $0x254, %eax
     ret
+    .p2align 4, 0xcc
 .Lb85: movl $0x255, %eax
     ret
+    .p2align 4, 0xcc
 .Lb86: movl $0x256, %eax
     ret
+    .p2align 4, 0xcc
 .Lb87: movl $0x257, %eax
     ret
+    .p2align 4, 0xcc
 .Lb88: movl $0x258, %eax
     ret
+    .p2align 4, 0xcc
 .Lb89: movl $0x259, %eax
     ret
+    .p2align 4, 0xcc
 .Lb90: movl $0x25a, %eax
     ret
+    .p2align 4, 0xcc
 .Lb91: movl $0x25b, %eax
     ret
+    .p2align 4, 0xcc
 .Lb92: movl $0x25c, %eax
     ret
+    .p2align 4, 0xcc
 .Lb93: movl $0x25d, %eax
     ret
+    .p2align 4, 0xcc
 .Lb94: movl $0x25e, %eax
     ret
+    .p2align 4, 0xcc
 .Lb95: movl $0x25f, %eax
     ret
+    .p2align 4, 0xcc
 .Lb96: movl $0x260, %eax
     ret
+    .p2align 4, 0xcc
 .Lb97: movl $0x261, %eax
     ret
+    .p2align 4, 0xcc
 .Lb98: movl $0x262, %eax
     ret
+    .p2align 4, 0xcc
 .Lb99: movl $0x263, %eax
     ret
+    .p2align 4, 0xcc
 .Lb100: movl $0x264, %eax
     ret
+    .p2align 4, 0xcc
 .Lb101: movl $0x265, %eax
     ret
+    .p2align 4, 0xcc
 .Lb102: movl $0x266, %eax
     ret
+    .p2align 4, 0xcc
 .Lb103: movl $0x267, %eax
     ret
+    .p2align 4, 0xcc
 .Lb104: movl $0x268, %eax
     ret
+    .p2align 4, 0xcc
 .Lb105: movl $0x269, %eax
     ret
+    .p2align 4, 0xcc
 .Lb106: movl $0x26a, %eax
     ret
+    .p2align 4, 0xcc
 .Lb107: movl $0x26b, %eax
     ret
+    .p2align 4, 0xcc
 .Lb108: movl $0x26c, %eax
     ret
+    .p2align 4, 0xcc
 .Lb109: movl $0x26d, %eax
     ret
+    .p2align 4, 0xcc
 .Lb110: movl $0x26e, %eax
     ret
+    .p2align 4, 0xcc
 .Lb111: movl $0x26f, %eax
     ret
+    .p2align 4, 0xcc
 .Lb112: movl $0x270, %eax
     ret
+    .p2align 4, 0xcc
 .Lb113: movl $0x271, %eax
     ret
+    .p2align 4, 0xcc
 .Lb114: movl $0x272, %eax
     ret
+    .p2align 4, 0xcc
 .Lb115: movl $0x273, %eax
     ret
+    .p2align 4, 0xcc
 .Lb116: movl $0x274, %eax
     ret
+    .p2align 4, 0xcc
 .Lb117: movl $0x275, %eax
     ret
+    .p2align 4, 0xcc
 .Lb118: movl $0x276, %eax
     ret
+    .p2align 4, 0xcc
 .Lb119: movl $0x277, %eax
     ret
+    .p2align 4, 0xcc
 .Lb120: movl $0x278, %eax
     ret
+    .p2align 4, 0xcc
 .Lb121: movl $0x279, %eax
     ret
+    .p2align 4, 0xcc
 .Lb122: movl $0x27a, %eax
     ret
+    .p2align 4, 0xcc
 .Lb123: movl $0x27b, %eax
     ret
+    .p2align 4, 0xcc
 .Lb124: movl $0x27c, %eax
     ret
+    .p2align 4, 0xcc
 .Lb125: movl $0x27d, %eax
     ret
+    .p2align 4, 0xcc
 .Lb126: movl $0x27e, %eax
     ret
+    .p2align 4, 0xcc
 .Lb127: movl $0x27f, %eax
     ret
+    .p2align 4, 0xcc
 .Lb128: movl $0x280, %eax
     ret
+    .p2align 4, 0xcc
 .Lb129: movl $0x281, %eax
     ret
+    .p2align 4, 0xcc
 .Lb130: movl $0x282, %eax
     ret
+    .p2align 4, 0xcc
 .Lb131: movl $0x283, %eax
     ret
+    .p2align 4, 0xcc
 .Lb132: movl $0x284, %eax
     ret
+    .p2align 4, 0xcc
 .Lb133: movl $0x285, %eax
     ret
+    .p2align 4, 0xcc
 .Lb134: movl $0x286, %eax
     ret
+    .p2align 4, 0xcc
 .Lb135: movl $0x287, %eax
     ret
+    .p2align 4, 0xcc
 .Lb136: movl $0x288, %eax
     ret
+    .p2align 4, 0xcc
 .Lb137: movl $0x289, %eax
     ret
+    .p2align 4, 0xcc
 .Lb138: movl $0x28a, %eax
     ret
+    .p2align 4, 0xcc
 .Lb139: movl $0x28b, %eax
     ret
+    .p2align 4, 0xcc
 .Lb140: movl $0x28c, %eax
     ret
+    .p2align 4, 0xcc
 .Lb141: movl $0x28d, %eax
     ret
+    .p2align 4, 0xcc
 .Lb142: movl $0x28e, %eax
     ret
+    .p2align 4, 0xcc
 .Lb143: movl $0x28f, %eax
     ret
+    .p2align 4, 0xcc
 .Lb144: movl $0x290, %eax
     ret
+    .p2align 4, 0xcc
 .Lb145: movl $0x291, %eax
     ret
+    .p2align 4, 0xcc
 .Lb146: movl $0x292, %eax
     ret
+    .p2align 4, 0xcc
 .Lb147: movl $0x293, %eax
     ret
+    .p2align 4, 0xcc
 .Lb148: movl $0x294, %eax
     ret
+    .p2align 4, 0xcc
 .Lb149: movl $0x295, %eax
     ret
+    .p2align 4, 0xcc
 .Lb150: movl $0x296, %eax
     ret
+    .p2align 4, 0xcc
 .Lb151: movl $0x297, %eax
     ret
+    .p2align 4, 0xcc
 .Lb152: movl $0x298, %eax
     ret
+    .p2align 4, 0xcc
 .Lb153: movl $0x299, %eax
     ret
+    .p2align 4, 0xcc
 .Lb154: movl $0x29a, %eax
     ret
+    .p2align 4, 0xcc
 .Lb155: movl $0x29b, %eax
     ret
+    .p2align 4, 0xcc
 .Lb156: movl $0x29c, %eax
     ret
+    .p2align 4, 0xcc
 .Lb157: movl $0x29d, %eax
     ret
+    .p2align 4, 0xcc
 .Lb158: movl $0x29e, %eax
     ret
+    .p2align 4, 0xcc
 .Lb159: movl $0x29f, %eax
     ret
+    .p2align 4, 0xcc
 .Lb160: movl $0x2a0, %eax
     ret
+    .p2align 4, 0xcc
 .Lb161: movl $0x2a1, %eax
     ret
+    .p2align 4, 0xcc
 .Lb162: movl $0x2a2, %eax
     ret
+    .p2align 4, 0xcc
 .Lb163: movl $0x2a3, %eax
     ret
+    .p2align 4, 0xcc
 .Lb164: movl $0x2a4, %eax
     ret
+    .p2align 4, 0xcc
 .Lb165: movl $0x2a5, %eax
     ret
+    .p2align 4, 0xcc
 .Lb166: movl $0x2a6, %eax
     ret
+    .p2align 4, 0xcc
 .Lb167: movl $0x2a7, %eax
     ret
+    .p2align 4, 0xcc
 .Lb168: movl $0x2a8, %eax
     ret
+    .p2align 4, 0xcc
 .Lb169: movl $0x2a9, %eax
     ret
+    .p2align 4, 0xcc
 .Lb170: movl $0x2aa, %eax
     ret
+    .p2align 4, 0xcc
 .Lb171: movl $0x2ab, %eax
     ret
+    .p2align 4, 0xcc
 .Lb172: movl $0x2ac, %eax
     ret
+    .p2align 4, 0xcc
 .Lb173: movl $0x2ad, %eax
     ret
+    .p2align 4, 0xcc
 .Lb174: movl $0x2ae, %eax
     ret
+    .p2align 4, 0xcc
 .Lb175: movl $0x2af, %eax
     ret
+    .p2align 4, 0xcc
 .Lb176: movl $0x2b0, %eax
     ret
+    .p2align 4, 0xcc
 .Lb177: movl $0x2b1, %eax
     ret
+    .p2align 4, 0xcc
 .Lb178: movl $0x2b2, %eax
     ret
+    .p2align 4, 0xcc
 .Lb179: movl $0x2b3, %eax
     ret
+    .p2align 4, 0xcc
 .Lb180: movl $0x2b4, %eax
     ret
+    .p2align 4, 0xcc
 .Lb181: movl $0x2b5, %eax
     ret
+    .p2align 4, 0xcc
 .Lb182: movl $0x2b6, %eax
     ret
+    .p2align 4, 0xcc
 .Lb183: movl $0x2b7, %eax
     ret
+    .p2align 4, 0xcc
 .Lb184: movl $0x2b8, %eax
     ret
+    .p2align 4, 0xcc
 .Lb185: movl $0x2b9, %eax
     ret
+    .p2align 4, 0xcc
 .Lb186: movl $0x2ba, %eax
     ret
+    .p2align 4, 0xcc
 .Lb187: movl $0x2bb, %eax
     ret
+    .p2align 4, 0xcc
 .Lb188: movl $0x2bc, %eax
     ret
+    .p2align 4, 0xcc
 .Lb189: movl $0x2bd, %eax
     ret
+    .p2align 4, 0xcc
 .Lb190: movl $0x2be, %eax
     ret
+    .p2align 4, 0xcc
 .Lb191: movl $0x2bf, %eax
     ret
+    .p2align 4, 0xcc
 .Lb192: movl $0x2c0, %eax
     ret
+    .p2align 4, 0xcc
 .Lb193: movl $0x2c1, %eax
     ret
+    .p2align 4, 0xcc
 .Lb194: movl $0x2c2, %eax
     ret
+    .p2align 4, 0xcc
 .Lb195: movl $0x2c3, %eax
     ret
+    .p2align 4, 0xcc
 .Lb196: movl $0x2c4, %eax
     ret
+    .p2align 4, 0xcc
 .Lb197: movl $0x2c5, %eax
     ret
+    .p2align 4, 0xcc
 .Lb198: movl $0x2c6, %eax
     ret
+    .p2align 4, 0xcc
 .Lb199: movl $0x2c7, %eax
     ret
+    .p2align 4, 0xcc
 .Lb200: movl $0x2c8, %eax
     ret
+    .p2align 4, 0xcc
 .Lb201: movl $0x2c9, %eax
     ret
+    .p2align 4, 0xcc
 .Lb202: movl $0x2ca, %eax
     ret
+    .p2align 4, 0xcc
 .Lb203: movl $0x2cb, %eax
     ret
+    .p2align 4, 0xcc
 .Lb204: movl $0x2cc, %eax
     ret
+    .p2align 4, 0xcc
 .Lb205: movl $0x2cd, %eax
     ret
+    .p2align 4, 0xcc
 .Lb206: movl $0x2ce, %eax
     ret
+    .p2align 4, 0xcc
 .Lb207: movl $0x2cf, %eax
     ret
+    .p2align 4, 0xcc
 .Lb208: movl $0x2d0, %eax
     ret
+    .p2align 4, 0xcc
 .Lb209: movl $0x2d1, %eax
     ret
+    .p2align 4, 0xcc
 .Lb210: movl $0x2d2, %eax
     ret
+    .p2align 4, 0xcc
 .Lb211: movl $0x2d3, %eax
     ret
+    .p2align 4, 0xcc
 .Lb212: movl $0x2d4, %eax
     ret
+    .p2align 4, 0xcc
 .Lb213: movl $0x2d5, %eax
     ret
+    .p2align 4, 0xcc
 .Lb214: movl $0x2d6, %eax
     ret
+    .p2align 4, 0xcc
 .Lb215: movl $0x2d7, %eax
     ret
+    .p2align 4, 0xcc
 .Lb216: movl $0x2d8, %eax
     ret
+    .p2align 4, 0xcc
 .Lb217: movl $0x2d9, %eax
     ret
+    .p2align 4, 0xcc
 .Lb218: movl $0x2da, %eax
     ret
+    .p2align 4, 0xcc
 .Lb219: movl $0x2db, %eax
     ret
+    .p2align 4, 0xcc
 .Lb220: movl $0x2dc, %eax
     ret
+    .p2align 4, 0xcc
 .Lb221: movl $0x2dd, %eax
     ret
+    .p2align 4, 0xcc
 .Lb222: movl $0x2de, %eax
     ret
+    .p2align 4, 0xcc
 .Lb223: movl $0x2df, %eax
     ret
+    .p2align 4, 0xcc
 .Lb224: movl $0x2e0, %eax
     ret
+    .p2align 4, 0xcc
 .Lb225: movl $0x2e1, %eax
     ret
+    .p2align 4, 0xcc
 .Lb226: movl $0x2e2, %eax
     ret
+    .p2align 4, 0xcc
 .Lb227: movl $0x2e3, %eax
     ret
+    .p2align 4, 0xcc
 .Lb228: movl $0x2e4, %eax
     ret
+    .p2align 4, 0xcc
 .Lb229: movl $0x2e5, %eax
     ret
+    .p2align 4, 0xcc
 .Lb230: movl $0x2e6, %eax
     ret
+    .p2align 4, 0xcc
 .Lb231: movl $0x2e7, %eax
     ret
+    .p2align 4, 0xcc
 .Lb232: movl $0x2e8, %eax
     ret
+    .p2align 4, 0xcc
 .Lb233: movl $0x2e9, %eax
     ret
+    .p2align 4, 0xcc
 .Lb234: movl $0x2ea, %eax
     ret
+    .p2align 4, 0xcc
 .Lb235: movl $0x2eb, %eax
     ret
+    .p2align 4, 0xcc
 .Lb236: movl $0x2ec, %eax
     ret
+    .p2align 4, 0xcc
 .Lb237: movl $0x2ed, %eax
     ret
+    .p2align 4, 0xcc
 .Lb238: movl $0x2ee, %eax
     ret
+    .p2align 4, 0xcc
 .Lb239: movl $0x2ef, %eax
     ret
+    .p2align 4, 0xcc
 .Lb240: movl $0x2f0, %eax
     ret
+    .p2align 4, 0xcc
 .Lb241: movl $0x2f1, %eax
     ret
+    .p2align 4, 0xcc
 .Lb242: movl $0x2f2, %eax
     ret
+    .p2align 4, 0xcc
 .Lb243: movl $0x2f3, %eax
     ret
+    .p2align 4, 0xcc
 .Lb244: movl $0x2f4, %eax
     ret
+    .p2align 4, 0xcc
 .Lb245: movl $0x2f5, %eax
     ret
+    .p2align 4, 0xcc
 .Lb246: movl $0x2f6, %eax
     ret
+    .p2align 4, 0xcc
 .Lb247: movl $0x2f7, %eax
     ret
+    .p2align 4, 0xcc
 .Lb248: movl $0x2f8, %eax
     ret
+    .p2align 4, 0xcc
 .Lb249: movl $0x2f9, %eax
     ret
+    .p2align 4, 0xcc
 .Lb250: movl $0x2fa, %eax
     ret
+    .p2align 4, 0xcc
 .Lb251: movl $0x2fb, %eax
     ret
+    .p2align 4, 0xcc
 .Lb252: movl $0x2fc, %eax
     ret
+    .p2align 4, 0xcc
 .Lb253: movl $0x2fd, %eax
     ret
+    .p2align 4, 0xcc
 .Lb254: movl $0x2fe, %eax
     ret
+    .p2align 4, 0xcc
 .Lb255: movl $0x2ff, %eax
     ret
     .size byte_index, .-byte_index
