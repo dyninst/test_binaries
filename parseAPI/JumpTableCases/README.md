@@ -3,7 +3,7 @@ architecture of the code in them.
 
 Each `<arch>/<name>.so` is built from the `.S` beside it with
 `gcc -shared -nostdlib -Wl,--build-id=none -o <name>.so <name>.S` (x86_64: gcc 8.5.0,
-GNU as 2.30). The comment at the top of each `.S` gives the layout and the expected CFG.
+GNU as 2.30; aarch64: the gcc of Ubuntu 20.04). The comment at the top of each `.S` gives the layout and the expected CFG.
 The umbrella issue is dyninst/dyninst#2688.
 
 ## x86_64
@@ -36,3 +36,13 @@ The umbrella issue is dyninst/dyninst#2688.
 | `sign_extended_byte_checked` | #2766 | none: `cmpb $5,%dil; ja; movsbl %dil,%eax` | the jump has 6 targets |
 | `high_byte` | #2766 | none: `cmpl $0x3ff,%eax; ja; movzbl %ah,%eax`, the second byte of the checked value | the jump has 4 targets, not the 32 entries of its table |
 | `wide_check_narrow_use` | #2766 | none: `cmpq $0x20,%rax; ja; cmpq $0x10,%rax; jbe; movzbl %al,%edx`; the check next to the jump bounds `%rax` only from below | the jump has 16 targets, slots 0x11..0x20, not the whole table |
+| `call_return` | #2699 | `(anonymous namespace)::PEIImpl::run` of TensorFlow 2.21's `libtensorflow_cc.so.2`, jump `0x2b232b20`: index = length returned in rdx by `llvm::Attribute::getValueAsString`, minus 3; rdx holds 0x13 before the call | `f`'s jump has 4 targets |
+| `callee_saved` | #2699 | none (guards the fix): index in `%rbx`, which a callee preserves, range-checked before a call | `f`'s jump has exactly its 4 targets; two entries after the table lead to code, so a lost bound gives 6 |
+| `syscall_rax` | #2699 | none: index = the return value of a system call in `%rax`, minus 36; `%rax` holds the call number 39 before it | `f`'s jump has 4 targets |
+
+## aarch64
+
+| binary | issue | mimics | a correct parse |
+|---|---|---|---|
+| `call_return` | #2699 | the x86_64 `call_return`: index = the value a call returns in `w0`, minus 16; `w0` holds 19 before the call | `f`'s jump has 4 targets |
+| `callee_saved` | #2699 | the x86_64 `callee_saved`: index in `w19`, which a callee preserves, range-checked before a call | `f`'s jump has exactly its 4 targets; two entries after the table lead to code, so a lost bound gives 6 |
